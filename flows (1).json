@@ -1,0 +1,306 @@
+[
+    {
+        "id": "32b0d805aeff0ecc",
+        "type": "function",
+        "z": "b23a8d85a7dc2147",
+        "name": "function 3",
+        "func": "var payload = msg.payload.trim();\nvar color = \"#000000\";\nvar text = \"No Signal\";\n\nif(payload.includes(\"Red signal detected\")){\n    color = \"#FF0000\";\n    text = \"Red Signal Detected\";\n}\nelse if(payload.includes(\"Green signal detected\")){\n    color = \"#00FF00\";\n    text = \"Green Signal Detected\";\n}\nelse if(payload.includes(\"Blue signal detected\")){\n    color = \"#0000FF\";\n    text = \"Blue Signal Detected\";\n}\nelse{\n    text = \"\";\n}\nmsg.payload = color;\nmsg.text = text;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 500,
+        "y": 260,
+        "wires": [
+            [
+                "822cf447e4f7785a"
+            ]
+        ]
+    },
+    {
+        "id": "19338e56b5d57555",
+        "type": "serial in",
+        "z": "b23a8d85a7dc2147",
+        "name": "",
+        "serial": "6ca9c541e4606e05",
+        "x": 290,
+        "y": 340,
+        "wires": [
+            [
+                "d6b52e7f2b86bdbc",
+                "041065a57906df92",
+                "32b0d805aeff0ecc"
+            ]
+        ]
+    },
+    {
+        "id": "d6b52e7f2b86bdbc",
+        "type": "debug",
+        "z": "b23a8d85a7dc2147",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 504,
+        "y": 355,
+        "wires": []
+    },
+    {
+        "id": "041065a57906df92",
+        "type": "switch",
+        "z": "b23a8d85a7dc2147",
+        "name": "",
+        "property": "payload",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "regex",
+                "v": "^Distance",
+                "vt": "str",
+                "case": false
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 474,
+        "y": 475,
+        "wires": [
+            [
+                "0c7f59c4c3e7b6d8"
+            ]
+        ]
+    },
+    {
+        "id": "0c7f59c4c3e7b6d8",
+        "type": "function",
+        "z": "b23a8d85a7dc2147",
+        "name": "function 1",
+        "func": "msg.payload = Number(msg.payload.replace(\"Distance:\",\"\"));\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 644,
+        "y": 475,
+        "wires": [
+            [
+                "1c1680649cab1172",
+                "c20d36223603e8cd",
+                "5c53db9dc64c4170",
+                "3a58883bc74dbb5d"
+            ]
+        ]
+    },
+    {
+        "id": "3a58883bc74dbb5d",
+        "type": "function",
+        "z": "b23a8d85a7dc2147",
+        "name": "function 2",
+        "func": "let distance = msg.payload;\nif(distance>0 && distance <10){\n    msg.payload=1;\n}\nelse {\n    msg.payload = 0;\n}\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 680,
+        "y": 380,
+        "wires": [
+            [
+                "6f730bd9054a150f"
+            ]
+        ]
+    },
+    {
+        "id": "822cf447e4f7785a",
+        "type": "ui_template",
+        "z": "b23a8d85a7dc2147",
+        "group": "736a1ac09d4fff7e",
+        "name": "RGB Color",
+        "order": 4,
+        "width": 0,
+        "height": 0,
+        "format": "<div style=\"display:flex; align-items:center; font-family: Arial;\">\n    <div style=\"width:20px; height:20px; border-radius:50%; \n                background-color: {{msg.payload}}; margin-right:10px; border:1px solid #000;\">\n    </div>\n    <div>{{msg.text}}</div>\n</div>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 690,
+        "y": 260,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "6f730bd9054a150f",
+        "type": "ui_template",
+        "z": "b23a8d85a7dc2147",
+        "group": "736a1ac09d4fff7e",
+        "name": "Warning Dashboard",
+        "order": 3,
+        "width": 0,
+        "height": 0,
+        "format": "<div style=\"text-align:center;\">\n  <div id=\"led\" class=\"led\"></div>\n  <div id=\"label\" style=\"margin-top:10px; font-weight:bold; color:#333;\">Car is in a good position</div>\n</div>\n\n<style>\n.led {\n  width: 60px;\n  height: 60px;\n  border-radius: 50%;\n  margin: auto;\n  background-color: #888;\n  box-shadow: 0 0 10px #888;\n  transition: all 0.3s ease-in-out;\n}\n.led.on {\n  background-color: #ff0000;\n  box-shadow: 0 0 20px #ff4d4d, 0 0 30px #ff6666;\n  animation: pulse 1s infinite alternate;\n}\n\n@keyframes pulse {\n  0% { box-shadow: 0 0 20px #ff4d4d, 0 0 30px #ff6666; }\n  100% { box-shadow: 0 0 40px #ff6666, 0 0 60px #ff9999; }\n}\n</style>\n\n<script>\n(function(scope){\n    scope.$watch('msg.payload', function(value) {\n        var led = document.getElementById('led');\n        var label = document.getElementById('label');\n        if(value == 1){\n            led.classList.add('on');\n            label.innerText = \"Warning,Car is to close!\";\n            label.style.color = \"#ff0000\";\n        } else {\n            led.classList.remove('on');\n            label.innerText = \"Car is in a good position\";\n            label.style.color = \"#333\";\n        }\n    });\n})(scope);\n</script>",
+        "storeOutMessages": true,
+        "fwdInMessages": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 800,
+        "y": 320,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "5c53db9dc64c4170",
+        "type": "ui_text",
+        "z": "b23a8d85a7dc2147",
+        "group": "736a1ac09d4fff7e",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "name": "",
+        "label": "Current Distance",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "className": "",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#000000",
+        "x": 850,
+        "y": 440,
+        "wires": []
+    },
+    {
+        "id": "1c1680649cab1172",
+        "type": "ui_gauge",
+        "z": "b23a8d85a7dc2147",
+        "name": "",
+        "group": "736a1ac09d4fff7e",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Distance",
+        "label": "cm",
+        "format": "{{msg.payload}}",
+        "min": 0,
+        "max": "30",
+        "colors": [
+            "#00b500",
+            "#0077e6",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 820,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "c20d36223603e8cd",
+        "type": "ui_chart",
+        "z": "b23a8d85a7dc2147",
+        "name": "Chart of distance",
+        "group": "736a1ac09d4fff7e",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "label": "Distance over time",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "",
+        "ymax": "",
+        "removeOlder": "3",
+        "removeOlderPoints": "",
+        "removeOlderUnit": "60",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 850,
+        "y": 520,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "6ca9c541e4606e05",
+        "type": "serial-port",
+        "name": "object detect",
+        "serialport": "COM13",
+        "serialbaud": "9600",
+        "databits": 8,
+        "parity": "none",
+        "stopbits": 1,
+        "waitfor": "",
+        "dtr": "none",
+        "rts": "none",
+        "cts": "none",
+        "dsr": "none",
+        "newline": "\\n",
+        "bin": "false",
+        "out": "char",
+        "addchar": "",
+        "responsetimeout": 10000
+    },
+    {
+        "id": "736a1ac09d4fff7e",
+        "type": "ui_group",
+        "name": "Detection Details",
+        "tab": "7eb5d3f75cf4721f",
+        "order": 1,
+        "disp": true,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "7eb5d3f75cf4721f",
+        "type": "ui_tab",
+        "name": "Tab 1",
+        "icon": "dashboard",
+        "order": 1
+    },
+    {
+        "id": "ab85b6b7ee77e45a",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-node-serialport": "2.0.3",
+            "node-red-dashboard": "3.6.6"
+        }
+    }
+]
